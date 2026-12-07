@@ -38,7 +38,7 @@ import {
   listContentPages,
   updateContentPage,
 } from "../services/content-page.service.js";
-import { saveImages } from "../services/media.service.js";
+import { saveCertificate, saveImages } from "../services/media.service.js";
 import { ApiError } from "../utils/api-error.js";
 import bcrypt from "bcryptjs";
 import { prisma } from "../config/database.js";
@@ -147,7 +147,7 @@ const productBaseSchema = z
         z
           .object({
             label: z.string().trim().min(2).max(180),
-            url: z.string().trim().url().max(1000),
+            url: z.string().trim().url().max(1000).refine((value) => /^https?:\/\//i.test(value), "HTTP yoki HTTPS havola kiriting."),
           })
           .strict(),
       )
@@ -320,6 +320,20 @@ adminManagementRouter.post("/uploads/images", (req, res, next) => {
     } catch (saveError) {
       next(saveError);
     }
+  });
+});
+
+const certificateUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { files: 1, fields: 0, fileSize: 10 * 1024 * 1024 },
+}).single("certificate");
+
+adminManagementRouter.post("/uploads/certificate", (req, res, next) => {
+  certificateUpload(req, res, (error) => {
+    if (error) return next(new ApiError(422, "CERTIFICATE_UPLOAD_FAILED", error.code === "LIMIT_FILE_SIZE" ? "PDF fayl 10 MB dan oshmasligi kerak." : "Bitta PDF fayl tanlang."));
+    return route(async (request, response) => {
+      response.status(201).json({ success: true, data: await saveCertificate(request.file, request) });
+    })(req, res, next);
   });
 });
 

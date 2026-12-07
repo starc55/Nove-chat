@@ -33,3 +33,14 @@ export async function getMedia(id) {
   if (!asset) throw new ApiError(404, "MEDIA_NOT_FOUND", "Rasm topilmadi.");
   return asset;
 }
+
+export async function saveCertificate(file, req) {
+  if (!file || !file.buffer.subarray(0, 5).equals(Buffer.from("%PDF-"))) {
+    throw new ApiError(422, "INVALID_CERTIFICATE", "PDF formatidagi sertifikat faylini tanlang.");
+  }
+  const asset = await prisma.mediaAsset.create({
+    data: { fileName: `${file.originalname.replace(/\.pdf$/i, "").slice(0, 236) || "certificate"}.pdf`, mimeType: "application/pdf", size: file.size, data: file.buffer },
+    select: { id: true, fileName: true, size: true },
+  });
+  return { ...asset, url: `${publicOrigin(req)}/api/v1/public/media/${asset.id}` };
+}

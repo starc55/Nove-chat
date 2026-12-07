@@ -811,7 +811,7 @@ select:not([multiple]):not([data-header-select]):focus-visible {
 :root[data-theme="dark"] .catalog-category-nav button small { background:#1d2a38;color:#9baebe }
 :root[data-theme="dark"] .catalog-category-nav button.is-active { border-color:var(--blue);background:var(--blue);color:#fff }
 :root[data-theme="dark"] .catalog-category-nav button.is-active small { background:rgba(255,255,255,.16);color:#fff }
-:root[data-theme="dark"] .product-variant-picker label.is-selected > span,
+:root[data-theme="dark"] .product-variant-picker label.is-selected > span { border-color:#72aaff;background:#0754ad;color:#fff }
 :root[data-theme="dark"] .purchase-variants label.is-selected > span { border-color:var(--blue);background:#132a45 }
 :root[data-theme="dark"] .product-variant-picker legend,
 :root[data-theme="dark"] .product-variant-picker small { color:var(--theme-muted) }

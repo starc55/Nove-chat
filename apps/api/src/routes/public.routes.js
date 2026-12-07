@@ -51,6 +51,7 @@ publicRouter.get("/media/:id", async (req, res, next) => {
       "Cache-Control": "public, max-age=31536000, immutable",
       ETag: `"${asset.id}"`
     });
+    if (asset.mimeType === "application/pdf") res.attachment(asset.fileName);
     res.end(Buffer.from(asset.data));
   } catch (error) { next(error); }
 });

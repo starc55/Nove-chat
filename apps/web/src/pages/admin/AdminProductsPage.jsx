@@ -18,6 +18,7 @@ import {
 } from "../../components/admin/AdminModal.jsx";
 import { AdminLanguageTabs } from "../../components/admin/AdminLanguageTabs.jsx";
 import { AdminImageUpload } from "../../components/admin/AdminImageUpload.jsx";
+import { AdminProductDocuments } from "../../components/admin/AdminProductDocuments.jsx";
 import { useAdminUi } from "../../components/admin/AdminUi.jsx";
 
 const emptyLocale = () => ({
@@ -39,7 +40,7 @@ const emptyForm = () => ({
   image: "",
   gallery: [],
   sourceUrl: "",
-  documents: "",
+  documents: [],
   specifications: "",
   brand: "",
   showTags: true,
@@ -79,7 +80,7 @@ function formFromProduct(item) {
     image: item.image || "",
     gallery: (item.images || []).map(({ url }) => url),
     sourceUrl: item.sourceUrl || "",
-    documents: item.documents ? JSON.stringify(item.documents, null, 2) : "",
+    documents: Array.isArray(item.documents) ? item.documents.map(({ label, url }) => ({ label, url })) : [],
     specifications: item.specifications
       ? JSON.stringify(item.specifications, null, 2)
       : "",
@@ -136,6 +137,7 @@ export function AdminProductsPage() {
   const [language, setLanguage] = useState("uz");
   const [modalOpen, setModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [uploadingDocument, setUploadingDocument] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
   const { confirm, notify } = useAdminUi();
 
@@ -205,6 +207,7 @@ export function AdminProductsPage() {
 
   const save = async (event) => {
     event.preventDefault();
+    if (uploadingDocument || saving) return;
     setSaving(true);
     setError("");
     const wasEditing = Boolean(editing);
@@ -246,7 +249,7 @@ export function AdminProductsPage() {
         image: form.image || null,
         gallery: form.gallery,
         sourceUrl: form.sourceUrl || null,
-        documents: parseJson(form.documents),
+        documents: form.documents,
         specifications: parseJson(form.specifications),
         variants: form.variants.map((variant, index) => ({
           ...(variant.id ? { id: variant.id } : {}),
@@ -475,7 +478,7 @@ export function AdminProductsPage() {
         <AdminModal
           title={editing ? "Mahsulotni tahrirlash" : "Yangi mahsulot"}
           subtitle="PRODUCT COMMERCE EDITOR"
-          onClose={close}
+          onClose={() => { if (!uploadingDocument && !saving) close(); }}
         >
           <form className="admin-resource-form" onSubmit={save}>
             {error ? (
@@ -799,21 +802,10 @@ export function AdminProductsPage() {
                 )}
               </div>
             </div>
+            <AdminProductDocuments documents={form.documents} onChange={(documents) => set("documents", documents)} busy={uploadingDocument} onBusyChange={setUploadingDocument} saving={saving}/>
             <div className="admin-form-section">
               <h3>Qo‘shimcha ma’lumotlar</h3>
               <div className="admin-form-grid">
-                <FormField
-                  label="Hujjatlar JSON"
-                  hint='[{"label":"Yo‘riqnoma","url":"https://...pdf"}]'
-                  wide
-                >
-                  <textarea
-                    rows="5"
-                    value={form.documents}
-                    onChange={(event) => set("documents", event.target.value)}
-                    spellCheck="false"
-                  />
-                </FormField>
                 <FormField
                   label="Qo‘shimcha xususiyatlar JSON"
                   hint='{"ishlabChiqaruvchi":"Simurg"}'
@@ -853,10 +845,10 @@ export function AdminProductsPage() {
               />
             </div>
             <footer>
-              <button type="button" onClick={close} disabled={saving}>
+              <button type="button" onClick={close} disabled={saving || uploadingDocument}>
                 Bekor qilish
               </button>
-              <button type="submit" disabled={saving}>
+              <button type="submit" disabled={saving || uploadingDocument}>
                 {saving ? (
                   <>
                     <LoaderCircle className="admin-spin" size={15} />{" "}

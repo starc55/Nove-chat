@@ -1427,13 +1427,13 @@
 .product-variant-picker legend {
   margin-bottom: 10px;
   color: #545f69;
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 700;
 }
 .product-variant-picker > div {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 7px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 .product-variant-picker label {
   position: relative;
@@ -1442,45 +1442,43 @@
 }
 .product-variant-picker input {
   position: absolute;
+  width: 1px;
+  height: 1px;
   opacity: 0;
 }
 .product-variant-picker label > span {
-  min-height: 62px;
+  min-height: 40px;
+  min-width: 72px;
   display: flex;
-  flex-direction: column;
+  align-items: center;
   justify-content: center;
+  text-align: center;
   border: 1px solid #dce3ea;
   border-radius: 9px;
   background: #fff;
-  padding: 9px;
-  transition: 0.2s;
+  padding: 7px 12px;
+  transition: background-color .2s, border-color .2s, color .2s;
 }
-.product-variant-picker label:hover > span,
+.product-variant-picker label:not(.is-disabled):hover > span,
 .product-variant-picker label.is-selected > span {
   border-color: var(--blue);
-  box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.09);
 }
 .product-variant-picker label.is-selected > span {
-  background: #f1f7ff;
+  background: #0754ad;
+  color: #fff;
+}
+.product-variant-picker input:focus-visible + span {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
 }
 .product-variant-picker label.is-disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 .product-variant-picker strong {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 10px;
-}
-.product-variant-picker small {
-  margin-top: 4px;
-  color: #77818a;
-  font-size: 8px;
-}
-.product-variant-picker b {
-  margin-top: 5px;
-  color: var(--blue);
-  font-size: 9px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  font-weight: 500;
 }
 .product-variant-required {
   display: block;
