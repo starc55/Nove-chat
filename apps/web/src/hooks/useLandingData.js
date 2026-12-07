@@ -34,11 +34,12 @@ export function useLandingData() {
 
   useEffect(() => {
     const controller = new AbortController();
-    api.get("/public/landing", { signal: controller.signal })
+    const refresh = () => api.get("/public/landing", { signal: controller.signal })
       .then(({ data }) => {
-        if (!data?.data?.products?.length) return;
+        if (!Array.isArray(data?.data?.products)) return;
         const normalized = {
           ...data.data,
+          products: [...data.data.products].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)),
           blogPosts: data.data.blogPosts || landingFallback.blogPosts,
           catalogTaxonomies: data.data.catalogTaxonomies || landingFallback.catalogTaxonomies,
         };
@@ -50,7 +51,12 @@ export function useLandingData() {
           setState((current) => ({ ...current, loading: false, error: "" }));
         }
       });
-    return () => controller.abort();
+    void refresh();
+    window.addEventListener("focus", refresh);
+    return () => {
+      controller.abort();
+      window.removeEventListener("focus", refresh);
+    };
   }, []);
 
   return state;

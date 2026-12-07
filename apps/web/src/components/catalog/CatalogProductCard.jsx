@@ -20,7 +20,7 @@ export function CatalogProductCard({ product, language, t, onBuy, priority = fal
   const displayPrice = product.price ?? (pricedVariants.length ? Math.min(...pricedVariants) : null);
   const stockText = variants.length
     ? totalStock > 0
-      ? language === "ru" ? `${totalStock} шт. в наличии` : `${totalStock} dona mavjud`
+      ? language === "ru" ? "В наличии" : language === "en" ? "In stock" : "Mavjud"
       : language === "ru" ? "Нет в наличии" : "Sotuvda yo‘q"
     : product.stock != null
       ? product.stock > 0

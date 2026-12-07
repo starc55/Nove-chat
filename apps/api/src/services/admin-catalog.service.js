@@ -34,7 +34,7 @@ export async function listProducts({ page, limit, q }) {
     ? { OR: [{ title: { contains: q, mode: "insensitive" } }, { slug: { contains: q, mode: "insensitive" } }, { category: { contains: q, mode: "insensitive" } }] }
     : {};
   const [items, total] = await Promise.all([
-    prisma.product.findMany({ where, include: productInclude, orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }], skip: (page - 1) * limit, take: limit }),
+    prisma.product.findMany({ where, include: productInclude, orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }, { id: "asc" }], skip: (page - 1) * limit, take: limit }),
     prisma.product.count({ where })
   ]);
   return { items, pagination: { page, limit, total, pages: Math.max(1, Math.ceil(total / limit)) } };

@@ -77,7 +77,9 @@ export function ProductPage() {
   }, [landing.data.products, language, product]);
 
   const settings = Object.keys(state.settings).length ? state.settings : landing.data.settings;
-  const availability = variants.length ? (totalStock > 0 ? `${totalStock} ${c.inStock}` : c.outOfStock) : product?.stock != null ? (product.stock > 0 ? `${product.stock} ${c.inStock}` : c.outOfStock) : c.availability;
+  const inStockLabel = language === "ru" ? "В наличии" : language === "en" ? "In stock" : "Mavjud";
+  const outOfStock = variants.length ? totalStock < 1 : product?.stock === 0;
+  const availability = variants.length ? (totalStock > 0 ? inStockLabel : c.outOfStock) : product?.stock != null ? (product.stock > 0 ? `${product.stock} ${c.inStock}` : c.outOfStock) : c.availability;
   const purchasable = product?.purchasable !== false;
   const canOrder = purchasable && (variants.length ? Boolean(selectedVariant && selectedVariant.stock > 0) : product?.stock !== 0);
   const productPath = product ? `/products/${product.slug}` : "/catalog";
@@ -144,7 +146,7 @@ export function ProductPage() {
               <p className="eyebrow"><span/>{product.category}</p>
               <h1>{product.title}</h1>
               {product.showTags !== false && product.tags?.length ? <div className="product-detail-tags">{product.tags.map((tag) => <span key={tag}>{tag}</span>)}</div> : null}
-              <div className="product-trust-line"><span><ShieldCheck size={16}/>{c.verified}</span><i/><span className={(variants.length && totalStock < 1) || product.stock === 0 ? "is-out" : ""}>{availability}</span></div>
+              <div className="product-trust-line"><span><ShieldCheck size={16}/>{c.verified}</span><i/><span className={outOfStock ? "is-out" : ""}>{availability}</span></div>
               <p className="product-summary">{product.shortDescription}</p>
               <p className="product-intro">{product.longDescription || product.shortDescription}</p>
               {specifications.length ? <div className="product-feature-chips">{specifications.slice(0, 4).map(([key, value]) => <span key={key}><small>{t.specLabels?.[key] || key}</small><strong>{String(value)}</strong></span>)}</div> : null}
@@ -156,8 +158,8 @@ export function ProductPage() {
               <strong>{money(currentPrice, t.priceOnRequest, language, t.currency)}</strong>
               {product.oldPrice ? <del>{money(product.oldPrice, t.priceOnRequest, language, t.currency)}</del> : null}
               <span>{c.orderText}</span>
-              {variants.length ? <fieldset className="product-variant-picker"><legend>{c.chooseSize}</legend><div>{variants.map((variant) => <label className={`${selectedVariantId === variant.id ? "is-selected" : ""} ${variant.stock < 1 ? "is-disabled" : ""}`} key={variant.id}><input type="radio" name="product-variant" checked={selectedVariantId === variant.id} onChange={() => setSelectedVariantId(variant.id)} disabled={variant.stock < 1}/><span><strong>{variant.label}</strong><small>{variant.stock > 0 ? `${variant.stock} ${c.inStock}` : c.outOfStock}</small>{variant.price != null ? <b>{money(variant.price, t.priceOnRequest, language, t.currency)}</b> : null}</span></label>)}</div>{!selectedVariantId && totalStock > 0 ? <small className="product-variant-required">{c.chooseRequired}</small> : null}</fieldset> : null}
-              <button className="button button--primary" type="button" onClick={startOrder} disabled={!canOrder}><ShoppingBag size={18}/>{!purchasable ? (language === "ru" ? "Заказ временно закрыт" : "Buyurtma vaqtincha yopiq") : !canOrder && (variants.length || product.stock === 0) ? c.outOfStock : t.buy}</button>
+              {variants.length ? <fieldset className="product-variant-picker"><legend>{c.chooseSize}</legend><div>{variants.map((variant) => <label className={`${selectedVariantId === variant.id ? "is-selected" : ""} ${variant.stock < 1 ? "is-disabled" : ""}`} key={variant.id}><input type="radio" name="product-variant" checked={selectedVariantId === variant.id} onChange={() => setSelectedVariantId(variant.id)} disabled={variant.stock < 1}/><span><strong>{variant.label}</strong><small>{variant.stock > 0 ? inStockLabel : c.outOfStock}</small>{variant.price != null ? <b>{money(variant.price, t.priceOnRequest, language, t.currency)}</b> : null}</span></label>)}</div>{!selectedVariantId && totalStock > 0 ? <small className="product-variant-required">{c.chooseRequired}</small> : null}</fieldset> : null}
+              <button className="button button--primary" type="button" onClick={startOrder} disabled={!canOrder}><ShoppingBag size={18}/>{!purchasable ? (language === "ru" ? "Заказ временно закрыт" : "Buyurtma vaqtincha yopiq") : outOfStock ? c.outOfStock : t.buy}</button>
               <ul><li><CheckCircle2 size={17}/>{c.response}</li><li><Truck size={17}/>{c.delivery}</li><li><PackageCheck size={17}/>{c.documents}</li><li><Headphones size={17}/>{c.consultation}</li></ul>
             </aside>
           </article>

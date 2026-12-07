@@ -386,6 +386,7 @@ export function AdminProductsPage() {
             <table>
               <thead>
                 <tr>
+                  <th scope="col">Tartib</th>
                   <th>Mahsulot</th>
                   <th>Kategoriya</th>
                   <th>Narx</th>
@@ -397,6 +398,7 @@ export function AdminProductsPage() {
               <tbody>
                 {items.map((item) => (
                   <tr key={item.id}>
+                    <td>{item.sortOrder ?? 0}</td>
                     <td>
                       <div className="resource-title">
                         {item.image ? (

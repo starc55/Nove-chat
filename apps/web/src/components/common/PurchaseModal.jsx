@@ -19,7 +19,7 @@ export function PurchaseModal({ product, onClose }) {
   const selectedVariant = variants.find((variant) => variant.id === selectedVariantId) || null;
   const maximumQuantity = Math.min(99, selectedVariant?.stock ?? product?.stock ?? 99);
   const variantTitle = language === "ru" ? "Выберите размер / тип" : "Razmer / tipni tanlang";
-  const stockLabel = language === "ru" ? "В наличии" : "Mavjud";
+  const outOfStockLabel = language === "ru" ? "Нет в наличии" : language === "en" ? "Out of stock" : "Sotuvda yo‘q";
   const quantityLabel = language === "ru" ? "Количество" : "Miqdor";
 
   useEffect(() => {
@@ -72,7 +72,7 @@ export function PurchaseModal({ product, onClose }) {
         <div className="purchase-form-wrap">{state.success ? (
           <div className="purchase-success"><CheckCircle2/><h3>{t.orderSuccess}</h3><button type="button" onClick={onClose}>OK</button></div>
         ) : <><h3>{t.orderTitle}</h3><p>{t.orderText}</p><form onSubmit={submit}>
-          {variants.length ? <fieldset className="purchase-variants"><legend>{variantTitle}</legend><div>{variants.map((variant) => <label className={selectedVariantId === variant.id ? "is-selected" : ""} key={variant.id}><input required type="radio" name="product-variant" value={variant.id} checked={selectedVariantId === variant.id} onChange={() => { setSelectedVariantId(variant.id); setQuantity(1); }} disabled={variant.stock < 1}/><span>{variant.label}<small>{variant.stock} {stockLabel.toLowerCase()}</small></span></label>)}</div></fieldset> : null}
+          {variants.length ? <fieldset className="purchase-variants"><legend>{variantTitle}</legend><div>{variants.map((variant) => <label className={selectedVariantId === variant.id ? "is-selected" : ""} key={variant.id}><input required type="radio" name="product-variant" value={variant.id} checked={selectedVariantId === variant.id} onChange={() => { setSelectedVariantId(variant.id); setQuantity(1); }} disabled={variant.stock < 1}/><span>{variant.label}{variant.stock < 1 ? <small>{outOfStockLabel}</small> : null}</span></label>)}</div></fieldset> : null}
           <div className="purchase-quantity"><span>{quantityLabel}</span><div>
             <button type="button" onClick={() => setQuantity((value) => Math.max(1, (Number(value) || 1) - 1))} disabled={Number(quantity) <= 1}><Minus size={15}/></button>
             <input type="number" inputMode="numeric" min="1" max={maximumQuantity} step="1" value={quantity} onChange={(event) => updateQuantity(event.target.value)} onBlur={() => updateQuantity(quantity || 1)} aria-label={quantityLabel}/>
