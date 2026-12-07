@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   Edit3,
+  FolderOpen,
   LoaderCircle,
   Package,
   Plus,
@@ -19,6 +20,7 @@ import {
 import { AdminLanguageTabs } from "../../components/admin/AdminLanguageTabs.jsx";
 import { AdminImageUpload } from "../../components/admin/AdminImageUpload.jsx";
 import { AdminProductDocuments } from "../../components/admin/AdminProductDocuments.jsx";
+import { AdminMediaLibrary } from "../../components/admin/AdminMediaLibrary.jsx";
 import { useAdminUi } from "../../components/admin/AdminUi.jsx";
 
 const emptyLocale = () => ({
@@ -138,6 +140,7 @@ export function AdminProductsPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploadingDocument, setUploadingDocument] = useState(false);
+  const [mediaLibraryOpen, setMediaLibraryOpen] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
   const { confirm, notify } = useAdminUi();
 
@@ -334,7 +337,7 @@ export function AdminProductsPage() {
   const typeOptions = taxonomies.filter((item) => item.kind === "PRODUCT_TYPE" && item.active !== false);
   return (
     <main className="admin-content admin-resource-page">
-      <div className="admin-page-head">
+      <div className="admin-page-head admin-products-head">
         <div>
           <p>CATALOG · NEON DATABASE</p>
           <h1>Mahsulotlar</h1>
@@ -343,10 +346,14 @@ export function AdminProductsPage() {
             boshqaring.
           </span>
         </div>
+        <button type="button" onClick={() => setMediaLibraryOpen(true)}>
+          <FolderOpen size={16} /> Fayl menejeri
+        </button>
         <button type="button" onClick={openCreate}>
           <Plus size={15} /> Qo‘shish
         </button>
       </div>
+      {mediaLibraryOpen ? <AdminMediaLibrary onClose={() => setMediaLibraryOpen(false)}/> : null}
       <div className="admin-resource-toolbar">
         <form
           onSubmit={(event) => {

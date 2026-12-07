@@ -38,7 +38,7 @@ import {
   listContentPages,
   updateContentPage,
 } from "../services/content-page.service.js";
-import { saveCertificate, saveImages } from "../services/media.service.js";
+import { listLibraryFiles, MEDIA_LIBRARY_LIMIT, saveCertificate, saveImages, saveLibraryFile } from "../services/media.service.js";
 import { ApiError } from "../utils/api-error.js";
 import bcrypt from "bcryptjs";
 import { prisma } from "../config/database.js";
@@ -320,6 +320,26 @@ adminManagementRouter.post("/uploads/images", (req, res, next) => {
     } catch (saveError) {
       next(saveError);
     }
+  });
+});
+
+const libraryUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { files: 1, fields: 0, fileSize: MEDIA_LIBRARY_LIMIT },
+}).single("file");
+const libraryUploadLimiter = rateLimit({ windowMs: 60_000, limit: 8, standardHeaders: true, legacyHeaders: false });
+
+adminManagementRouter.get("/media-library", route(async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.json({ success: true, data: await listLibraryFiles(paginationSchema.parse(req.query), req) });
+}));
+
+adminManagementRouter.post("/media-library", libraryUploadLimiter, (req, res, next) => {
+  libraryUpload(req, res, (error) => {
+    if (error) return next(new ApiError(422, "MEDIA_UPLOAD_FAILED", error.code === "LIMIT_FILE_SIZE" ? "Fayl 20 MB dan oshmasligi kerak." : "Bitta fayl tanlang."));
+    return route(async (request, response) => {
+      response.status(201).json({ success: true, data: await saveLibraryFile(request.file, request) });
+    })(req, res, next);
   });
 });
 
