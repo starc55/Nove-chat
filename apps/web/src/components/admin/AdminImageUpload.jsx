@@ -3,7 +3,7 @@ import { ImagePlus, LoaderCircle, UploadCloud, X } from "lucide-react";
 import { api } from "../../services/api.js";
 import { xionAssetUrl } from "../../utils/landing-assets.js";
 
-export function AdminImageUpload({ value = [], onChange, multiple = false, label = "Rasm yuklash" }) {
+export function AdminImageUpload({ value = [], onChange, multiple = false, label = "Rasm yuklash", onUploadingChange }) {
   const inputRef = useRef(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
@@ -14,6 +14,7 @@ export function AdminImageUpload({ value = [], onChange, multiple = false, label
     event.target.value = "";
     if (!files.length) return;
     setUploading(true);
+    onUploadingChange?.(true);
     setError("");
     try {
       const formData = new FormData();
@@ -25,6 +26,7 @@ export function AdminImageUpload({ value = [], onChange, multiple = false, label
       setError(uploadError.message);
     } finally {
       setUploading(false);
+      onUploadingChange?.(false);
     }
   };
 

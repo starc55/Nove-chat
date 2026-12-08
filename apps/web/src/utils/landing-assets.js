@@ -7,9 +7,7 @@ const localProductImages = {
   "xion-product-008": "/media/xion-products/xion-008.webp",
 };
 
-const localAdvertisementImages = {
-  "xion-hero-medical-catalog": "/media/xion-products/hero-catalog.webp",
-};
+const legacyHeroImage = "https://xion.uz/data/uploads/module/structure/84/37/6a219c2ea8abd.webp";
 
 const importedAssetPrefix = "/media/xion-import/";
 const importedDocumentPrefix = "/media/xion-docs/";
@@ -40,5 +38,7 @@ export function landingProductImage(product) {
 }
 
 export function landingAdvertisementImage(advertisement) {
-  return localAdvertisementImages[advertisement?.id] || xionAssetUrl(advertisement?.image);
+  // Remap only the original imported URL, not every image on this banner ID.
+  if (advertisement?.image === legacyHeroImage) return "/media/xion-products/hero-catalog.webp";
+  return xionAssetUrl(advertisement?.image);
 }

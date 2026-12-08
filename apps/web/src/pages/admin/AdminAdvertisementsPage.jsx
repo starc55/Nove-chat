@@ -2,7 +2,7 @@ import { XionSelect } from "../../components/common/XionSelect.jsx";
 import { useCallback, useEffect, useState } from "react";
 import { Edit3, LoaderCircle, Megaphone, Plus, Trash2 } from "lucide-react";
 import { api } from "../../services/api.js";
-import { xionAssetUrl } from "../../utils/landing-assets.js";
+import { landingAdvertisementImage } from "../../utils/landing-assets.js";
 import {
   AdminModal,
   FormField,
@@ -58,6 +58,7 @@ export function AdminAdvertisementsPage() {
   const [language, setLanguage] = useState("uz");
   const [modalOpen, setModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
   const { confirm, notify } = useAdminUi();
 
@@ -132,6 +133,7 @@ export function AdminAdvertisementsPage() {
 
   const save = async (event) => {
     event.preventDefault();
+    if (saving || uploadingImage) return;
     setSaving(true);
     setError("");
     const wasEditing = Boolean(editing);
@@ -278,7 +280,7 @@ export function AdminAdvertisementsPage() {
                     <td>
                       <div className="resource-title">
                         {item.image ? (
-                          <img src={xionAssetUrl(item.image)} alt="" />
+                          <img src={landingAdvertisementImage(item)} alt="" />
                         ) : (
                           <span>
                             <Megaphone size={17} />
@@ -349,7 +351,7 @@ export function AdminAdvertisementsPage() {
         <AdminModal
           title={editing ? "Reklamani tahrirlash" : "Yangi reklama"}
           subtitle="MULTILINGUAL CAMPAIGN EDITOR"
-          onClose={close}
+          onClose={() => { if (!saving && !uploadingImage) close(); }}
         >
           <form className="admin-resource-form" onSubmit={save}>
             <AdminLanguageTabs value={language} onChange={setLanguage} />
@@ -436,6 +438,7 @@ export function AdminAdvertisementsPage() {
                 </FormField>
                 <FormField label="Banner rasmi" wide>
                   <AdminImageUpload
+                    onUploadingChange={setUploadingImage}
                     value={form.image}
                     onChange={(value) => set("image", value)}
                     label="Banner rasmini tanlash"
@@ -542,7 +545,7 @@ export function AdminAdvertisementsPage() {
                     }}
                   >
                     <img
-                      src={xionAssetUrl(form.image)}
+                      src={landingAdvertisementImage(form)}
                       alt="Banner oldindan ko‘rinishi"
                     />
                     <span>{locale.title || "Banner sarlavhasi"}</span>
@@ -558,10 +561,10 @@ export function AdminAdvertisementsPage() {
               />
             </div>
             <footer>
-              <button type="button" onClick={close} disabled={saving}>
+              <button type="button" onClick={close} disabled={saving || uploadingImage}>
                 Bekor qilish
               </button>
-              <button type="submit" disabled={saving}>
+              <button type="submit" disabled={saving || uploadingImage}>
                 {saving ? (
                   <>
                     <LoaderCircle className="admin-spin" size={15} />{" "}
