@@ -194,7 +194,10 @@ function renderHtml(template, page) {
   let output = removeSeoTags(template)
     .replace(/<html\s+lang=["'][^"']+["']/, `<html lang="${page.language}"`)
     .replace("</head>", `${tags}\n  </head>`);
-  if (page.bodyHtml) output = output.replace('<div id="root"></div>', `<div id="root">${page.bodyHtml}</div>`);
+  // This is a text snapshot, not the React UI. Rendering it in the root makes
+  // every full navigation flash an outdated layout before React takes over
+  // (including SPA fallbacks for admin routes). Keep it for no-JS readers only.
+  if (page.bodyHtml) output = output.replace('<div id="root"></div>', `<div id="root"><noscript>${page.bodyHtml}</noscript></div>`);
   return output;
 }
 
