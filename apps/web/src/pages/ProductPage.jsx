@@ -27,9 +27,13 @@ function money(value, fallback, language, currency) {
 }
 
 export function ProductPage() {
+  const { slug } = useParams();
+  return <ProductPageContent key={slug} slug={slug} />;
+}
+
+function ProductPageContent({ slug }) {
   const { language, t } = useLanguage();
   const c = productCopy[language] || productCopy.uz;
-  const { slug } = useParams();
   const landing = useLandingData();
   const [state, setState] = useState({ product: null, settings: {}, loading: true, error: "" });
   const [buying, setBuying] = useState(null);
@@ -59,7 +63,7 @@ export function ProductPage() {
   }, [lightbox]);
 
   const fallbackProduct = landing.data.products.find((item) => item.slug === slug) || null;
-  const product = localizeProduct(state.product || fallbackProduct, language);
+  const product = localizeProduct(state.product || (state.loading ? null : fallbackProduct), language);
   const images = product ? [...new Set([product.image, ...(product.images || []).map((item) => item.url)].map(xionAssetUrl).filter(Boolean))] : [];
   const variants = (product?.variants || []).filter((variant) => variant.active !== false);
   const selectedVariant = variants.find((variant) => variant.id === selectedVariantId) || null;

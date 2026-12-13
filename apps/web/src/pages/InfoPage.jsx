@@ -99,6 +99,10 @@ function normalizeContent(content) {
 }
 
 export function InfoPage({ slug }) {
+  return <InfoPageContent key={slug} slug={slug} />;
+}
+
+function InfoPageContent({ slug }) {
   const { language, t } = useLanguage();
   const [state, setState] = useState({
     page: null,
@@ -146,8 +150,8 @@ export function InfoPage({ slug }) {
   const remoteContent =
     state.page?.content?.[language] || state.page?.content?.uz || null;
   const content = useMemo(
-    () => normalizeContent(remoteContent || localContent),
-    [localContent, remoteContent],
+    () => state.loading ? null : normalizeContent(remoteContent || localContent),
+    [localContent, remoteContent, state.loading],
   );
   const formSource = localContent?.form || state.page?.content?.form;
   const visual = visualPages[slug]

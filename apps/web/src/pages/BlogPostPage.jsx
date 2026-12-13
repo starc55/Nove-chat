@@ -16,6 +16,10 @@ const copy = { uz: { back: "Barcha yangiliklar", video: "Videoni ko‘rish", con
 
 export function BlogPostPage() {
   const { slug } = useParams();
+  return <BlogPostPageContent key={slug} slug={slug} />;
+}
+
+function BlogPostPageContent({ slug }) {
   const { language } = useLanguage();
   const c = copy[language] || copy.uz;
   const [state, setState] = useState({ post: null, settings: {}, loading: true, error: "" });

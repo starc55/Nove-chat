@@ -25,18 +25,27 @@ function saveCachedLanding(data) {
   }
 }
 
+// Never paint persisted or bundled content while fresh content is in flight.
+// Those copies may contain an administrator's previous image and text.
+const emptyLanding = {
+  products: [], advertisements: [], reviews: [], blogPosts: [],
+  catalogTaxonomies: [], settings: {},
+};
+
 export function useLandingData() {
   const [state, setState] = useState(() => ({
-    data: readCachedLanding() || landingFallback,
-    loading: false,
+    data: emptyLanding,
+    loading: true,
     error: "",
   }));
 
   useEffect(() => {
     const controller = new AbortController();
+    let active = true;
     const refresh = () => api.get("/public/landing", { signal: controller.signal })
       .then(({ data }) => {
-        if (!Array.isArray(data?.data?.products)) return;
+        if (!active) return;
+        if (!Array.isArray(data?.data?.products)) throw new Error("Invalid landing response");
         const normalized = {
           ...data.data,
           products: [...data.data.products].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)),
@@ -46,14 +55,18 @@ export function useLandingData() {
         saveCachedLanding(normalized);
         setState({ data: normalized, loading: false, error: "" });
       })
-      .catch((error) => {
-        if (error.name !== "CanceledError") {
-          setState((current) => ({ ...current, loading: false, error: "" }));
-        }
+      .catch(() => {
+        if (!active) return;
+        setState((current) => ({
+          data: current.loading ? readCachedLanding() || landingFallback : current.data,
+          loading: false,
+          error: "",
+        }));
       });
     void refresh();
     window.addEventListener("focus", refresh);
     return () => {
+      active = false;
       controller.abort();
       window.removeEventListener("focus", refresh);
     };

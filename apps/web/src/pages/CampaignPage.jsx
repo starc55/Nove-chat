@@ -14,6 +14,10 @@ import { localizedPath } from "../config/seo.js";
 
 export function CampaignPage() {
   const { id } = useParams();
+  return <CampaignPageContent key={id} id={id} />;
+}
+
+function CampaignPageContent({ id }) {
   const { language, t } = useLanguage();
   const landing = useLandingData();
   const [remote, setRemote] = useState(null);
@@ -25,7 +29,7 @@ export function CampaignPage() {
     api.get(`/public/advertisements/${id}`).then(({ data }) => alive && setRemote(data.data)).catch(() => {}).finally(() => alive && setLoading(false));
     return () => { alive = false; };
   }, [id]);
-  const source = remote || landing.data.advertisements?.find((item) => item.id === id) || null;
+  const source = loading ? null : remote || landing.data.advertisements?.find((item) => item.id === id) || null;
   const campaign = useMemo(() => source ? localizeAdvertisement(source, language) : null, [language, source]);
   const image = campaign ? landingAdvertisementImage(campaign) : "";
   const date = campaign?.startAt || campaign?.createdAt;
