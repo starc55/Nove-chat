@@ -32,6 +32,7 @@ function CampaignPageContent({ id }) {
   const source = loading ? null : remote || landing.data.advertisements?.find((item) => item.id === id) || null;
   const campaign = useMemo(() => source ? localizeAdvertisement(source, language) : null, [language, source]);
   const image = campaign ? landingAdvertisementImage(campaign) : "";
+  const body = campaign?.translations?.[language]?.body?.trim() || campaign?.translations?.uz?.body?.trim();
   const date = campaign?.startAt || campaign?.createdAt;
   const copy = language === "ru"
     ? { loading: "Загрузка...", missing: "Предложение не найдено", home: "Вернуться на главную" }
@@ -47,6 +48,7 @@ function CampaignPageContent({ id }) {
       {loading && !campaign ? <div className="campaign-detail-state">{copy.loading}</div> : null}
       {!loading && !campaign ? <div className="campaign-detail-state"><h1>{copy.missing}</h1><Link to={localizedPath("/", language)}>{copy.home}</Link></div> : null}
       {campaign ? <article className="campaign-detail-card">{image ? <img src={image} alt={campaign.title}/> : null}<div><p className="eyebrow"><span/>{t.campaignsEyebrow}</p><h1>{campaign.title}</h1>{date ? <time><CalendarDays size={16}/>{new Intl.DateTimeFormat(language === "ru" ? "ru-RU" : "uz-UZ", { dateStyle: "long" }).format(new Date(date))}</time> : null}<p>{campaign.description}</p>{ctaUrl ? internalCta ? <Link className="button button--primary" to={ctaUrl}>{campaign.ctaLabel || t.learnMore}<ArrowUpRight size={17}/></Link> : <a className="button button--primary" href={ctaUrl} target="_blank" rel="noreferrer">{campaign.ctaLabel || t.learnMore}<ArrowUpRight size={17}/></a> : <Link className="button button--primary" to={localizedPath("/catalog", language)}>{t.navProducts}<ArrowUpRight size={17}/></Link>}</div></article> : null}
+      {body ? <div className="campaign-detail-body">{body}</div> : null}
     </div></main><Footer settings={landing.data.settings} loading={landing.loading}/><ChatWidget/>
   </div>;
 }

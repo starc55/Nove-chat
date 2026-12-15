@@ -430,6 +430,10 @@
   font-size: clamp(22px, 1.55vw, 30px);
 }
 
+.site-shell .campaign-copy {
+  margin-top: auto;
+}
+
 .site-shell .campaign-copy p {
   font-size: 16px;
 }
@@ -1504,5 +1508,35 @@
   .site-shell .xion-category-image {
     overflow: visible;
     border-radius: 0;
+  }
+}
+
+.site-shell .hero-swiper--image {
+  height: auto;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.hero-artwork img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@media (max-width: 760px) {
+  .site-shell .hero-swiper--image:has(.hero-controls) {
+    padding-bottom: 52px;
+  }
+  .site-shell .hero-swiper--image .hero-controls {
+    bottom: 6px;
+    right: 4px;
+  }
+  .site-shell .hero-swiper--image .hero-dots {
+    bottom: 22px;
+    left: 4px;
+  }
+  .hero-swiper--image .hero-dots button {
+    background: var(--theme-muted);
+  }
+  .hero-swiper--image .hero-dots button.is-active {
+    background: var(--blue);
   }
 }

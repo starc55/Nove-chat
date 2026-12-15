@@ -236,6 +236,7 @@ const placementValues = [
 ];
 const advertisementDisplaySchema = z
   .object({
+    fullImage: z.boolean().optional(),
     imageFit: z.enum(["contain", "cover"]).default("contain"),
     imagePosition: z
       .enum(["center", "top", "bottom", "left", "right"])

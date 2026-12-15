@@ -434,7 +434,7 @@ async function main() {
       const seoTitle = `${title} — ${language === "ru" ? "предложение XION" : "XION taklifi"}`;
       const graph = commonGraph({ canonicalUrl: absoluteLocalizedUrl(path, language), language, title: seoTitle, description, type: "WebPage", contact });
       graph.push(breadcrumbGraph(path, language, title));
-      const bodyHtml = snapshotHtml({ title, description, language, image: campaign.image, links: [{ href: localizedPath("/catalog", language), label: language === "ru" ? "Каталог продукции" : "Mahsulotlar katalogi" }] });
+      const bodyHtml = snapshotHtml({ title, description, language, image: campaign.image, sections: [translated.body || campaign.translations?.uz?.body], links: [{ href: localizedPath("/catalog", language), label: language === "ru" ? "Каталог продукции" : "Mahsulotlar katalogi" }] });
       await writeRoute(localized, renderHtml(template, { path, language, title: seoTitle, description, image: campaign.image, imageAlt: title, graph, bodyHtml }));
       sitemapEntries.push({ basePath: path, url: absoluteLocalizedUrl(path, language), lastmod: campaign.updatedAt, changefreq: "monthly", priority: "0.7", image: campaign.image, title });
     }

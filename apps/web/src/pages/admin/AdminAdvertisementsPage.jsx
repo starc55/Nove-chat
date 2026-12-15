@@ -12,8 +12,9 @@ import { AdminLanguageTabs } from "../../components/admin/AdminLanguageTabs.jsx"
 import { AdminImageUpload } from "../../components/admin/AdminImageUpload.jsx";
 import { useAdminUi } from "../../components/admin/AdminUi.jsx";
 
-const emptyLocale = () => ({ title: "", description: "", ctaLabel: "" });
+const emptyLocale = () => ({ title: "", description: "", body: "", ctaLabel: "" });
 const emptyDisplay = () => ({
+  fullImage: false,
   imageFit: "contain",
   imagePosition: "center",
   contentAlign: "left",
@@ -33,8 +34,8 @@ const emptyForm = () => ({
   display: emptyDisplay(),
 });
 const placementLabels = {
-  HERO: "Asosiy swiper (Hero)",
-  AFTER_HERO: "Aksiyalar swiper’i",
+  HERO: "Bosh sahifa banneri (Hero)",
+  AFTER_HERO: "Aksiyalar va e’lonlar",
   PRODUCTS_TOP: "Mahsulotlar ustida",
   PRODUCTS_BOTTOM: "Mahsulotlar ostida",
   FLOATING: "Suzuvchi",
@@ -103,6 +104,7 @@ export function AdminAdvertisementsPage() {
         uz: {
           title: item.title,
           description: item.description || "",
+          body: item.translations?.uz?.body || "",
           ctaLabel: item.ctaLabel || "",
         },
         ru: { ...emptyLocale(), ...(item.translations?.ru || {}) },
@@ -131,6 +133,8 @@ export function AdminAdvertisementsPage() {
       display: { ...current.display, [key]: value },
     }));
 
+  const isHero = form.placement === "HERO";
+  const fullImage = isHero && form.display.fullImage;
   const save = async (event) => {
     event.preventDefault();
     if (saving || uploadingImage) return;
@@ -139,6 +143,9 @@ export function AdminAdvertisementsPage() {
     const wasEditing = Boolean(editing);
     try {
       const uz = form.locale.uz;
+      if (fullImage && !form.image.trim()) {
+        throw new Error("To‘liq banner uchun rasm yuklang.");
+      }
       if (uz.title.trim().length < 2) {
         setLanguage("uz");
         throw new Error("O‘zbekcha sarlavhani kiriting (kamida 2 belgi).");
@@ -156,8 +163,11 @@ export function AdminAdvertisementsPage() {
         description: uz.description || null,
         ctaLabel: form.placement === "HERO" ? null : uz.ctaLabel || null,
         translations: {
+          ...editing?.translations,
+          uz: { ...editing?.translations?.uz, body: uz.body.trim() },
           ru: {
             ...form.locale.ru,
+            body: form.locale.ru.body?.trim() || "",
             ctaLabel:
               form.placement === "HERO" ? "" : form.locale.ru.ctaLabel,
           },
@@ -354,28 +364,71 @@ export function AdminAdvertisementsPage() {
           onClose={() => { if (!saving && !uploadingImage) close(); }}
         >
           <form className="admin-resource-form" onSubmit={save}>
+            <div className="admin-form-grid">
+              <FormField label="Joylashuv" wide>
+                <XionSelect
+                  value={form.placement}
+                  onChange={(event) => set("placement", event.target.value)}
+                >
+                  {Object.entries(placementLabels).map(([value, label]) => (
+                    <option value={value} key={value}>{label}</option>
+                  ))}
+                </XionSelect>
+              </FormField>
+            </div>
+            {isHero ? (
+              <div className="admin-form-options">
+                <FormToggle
+                  label="Tayyor rasmni to‘liq banner sifatida ko‘rsatish"
+                  checked={form.display.fullImage}
+                  onChange={(value) => setDisplay("fullImage", value)}
+                />
+              </div>
+            ) : null}
             <AdminLanguageTabs value={language} onChange={setLanguage} />
             <div
               className="admin-form-grid admin-localized-panel"
               key={language}
             >
-              <FormField label={`Sarlavha · ${language.toUpperCase()}`} wide>
+              <FormField
+                label={`${fullImage ? "Rasm tavsifi" : "Sarlavha"} · ${language.toUpperCase()}`}
+                hint={fullImage ? "Admin ro‘yxati va ekran o‘quvchi uchun. Rasm ustida chiqmaydi." : undefined}
+                wide
+              >
                 <input
+                  maxLength={160}
                   required={language === "uz"}
                   minLength={language === "uz" ? 2 : undefined}
                   value={locale.title}
                   onChange={(event) => setLocale("title", event.target.value)}
                 />
               </FormField>
-              <FormField label={`Tavsif · ${language.toUpperCase()}`} wide>
-                <textarea
-                  rows="4"
-                  value={locale.description}
-                  onChange={(event) =>
-                    setLocale("description", event.target.value)
-                  }
-                />
-              </FormField>
+              {!fullImage ? (
+                <FormField label={`${isHero ? "Banner matni" : "Qisqa tavsif"} · ${language.toUpperCase()}`} wide>
+                  <textarea
+                    maxLength={1000}
+                    rows="4"
+                    value={locale.description}
+                    onChange={(event) =>
+                      setLocale("description", event.target.value)
+                    }
+                  />
+                </FormField>
+              ) : null}
+              {!isHero ? (
+                <FormField
+                  label={`E’lonning to‘liq matni · ${language.toUpperCase()}`}
+                  hint="Faqat e’lon ochilganda ko‘rinadi. Yangi satrlar saqlanadi."
+                  wide
+                >
+                  <textarea
+                    rows={8}
+                    maxLength={10000}
+                    value={locale.body || ""}
+                    onChange={(event) => setLocale("body", event.target.value)}
+                  />
+                </FormField>
+              ) : null}
               {form.placement !== "HERO" ? (
                 <FormField
                   label={`Ixtiyoriy tugma matni · ${language.toUpperCase()}`}
@@ -386,7 +439,7 @@ export function AdminAdvertisementsPage() {
                     onChange={(event) =>
                       setLocale("ctaLabel", event.target.value)
                     }
-                    placeholder="Bo‘sh qoldirilsa tugma chiqmaydi"
+                    placeholder="Masalan, Batafsil"
                   />
                 </FormField>
               ) : null}
@@ -399,22 +452,10 @@ export function AdminAdvertisementsPage() {
                     <input
                       value={form.ctaUrl}
                       onChange={(event) => set("ctaUrl", event.target.value)}
-                      placeholder="Bo‘sh qoldirilsa post hech qayerga ulanmaydi"
+                      placeholder="Bo‘sh qoldirilsa katalog ochiladi"
                     />
                   </FormField>
                 ) : null}
-                <FormField label="Joylashuv">
-                  <XionSelect
-                    value={form.placement}
-                    onChange={(event) => set("placement", event.target.value)}
-                  >
-                    {Object.entries(placementLabels).map(([value, label]) => (
-                      <option value={value} key={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </XionSelect>
-                </FormField>
                 <FormField label="Tartib">
                   <input
                     type="number"
@@ -436,7 +477,11 @@ export function AdminAdvertisementsPage() {
                     onChange={(event) => set("endAt", event.target.value)}
                   />
                 </FormField>
-                <FormField label="Banner rasmi" wide>
+                <FormField
+                  label={fullImage ? "Tayyor banner rasmi" : "Rasm"}
+                  hint={fullImage ? "Matn va fonni rasmga joylang. Rasm kesilmaydi va ekran eniga moslashadi." : undefined}
+                  wide
+                >
                   <AdminImageUpload
                     onUploadingChange={setUploadingImage}
                     value={form.image}
@@ -453,106 +498,112 @@ export function AdminAdvertisementsPage() {
                 </FormField>
               </div>
             </div>
-            <div className="admin-form-section">
-              <div className="admin-form-section-head">
-                <div>
-                  <h3>Banner ko‘rinishi</h3>
-                  <p>
-                    Desktop va telefonda rasm hamda banner o‘lchamini alohida
-                    boshqaring.
-                  </p>
+            {isHero && !fullImage ? (
+              <div className="admin-form-section">
+                <div className="admin-form-section-head">
+                  <div>
+                    <h3>Banner ko‘rinishi</h3>
+                    <p>
+                      Desktop va telefonda rasm hamda banner o‘lchamini alohida
+                      boshqaring.
+                    </p>
+                  </div>
+                </div>
+                <div className="admin-form-grid">
+                  <FormField label="Rasm sig‘ishi">
+                    <XionSelect
+                      value={form.display.imageFit}
+                      onChange={(event) =>
+                        setDisplay("imageFit", event.target.value)
+                      }
+                    >
+                      <option value="contain">To‘liq ko‘rinsin</option>
+                      <option value="cover">Maydonni to‘ldirsin</option>
+                    </XionSelect>
+                  </FormField>
+                  <FormField label="Rasm joylashuvi">
+                    <XionSelect
+                      value={form.display.imagePosition}
+                      onChange={(event) =>
+                        setDisplay("imagePosition", event.target.value)
+                      }
+                    >
+                      <option value="center">Markaz</option>
+                      <option value="top">Yuqori</option>
+                      <option value="bottom">Past</option>
+                      <option value="left">Chap</option>
+                      <option value="right">O‘ng</option>
+                    </XionSelect>
+                  </FormField>
+                  <FormField label="Matn joylashuvi">
+                    <XionSelect
+                      value={form.display.contentAlign}
+                      onChange={(event) =>
+                        setDisplay("contentAlign", event.target.value)
+                      }
+                    >
+                      <option value="left">Chap</option>
+                      <option value="center">Markaz</option>
+                      <option value="right">O‘ng</option>
+                    </XionSelect>
+                  </FormField>
+                  <FormField label="Desktop balandligi" hint="320–760 px">
+                    <input
+                      type="number"
+                      min="320"
+                      max="760"
+                      value={form.display.heightDesktop}
+                      onChange={(event) =>
+                        setDisplay("heightDesktop", event.target.value)
+                      }
+                    />
+                  </FormField>
+                  <FormField label="Mobil balandligi" hint="480–920 px">
+                    <input
+                      type="number"
+                      min="480"
+                      max="920"
+                      value={form.display.heightMobile}
+                      onChange={(event) =>
+                        setDisplay("heightMobile", event.target.value)
+                      }
+                    />
+                  </FormField>
+                  <FormField
+                    label={`Rasm usti soya · ${form.display.overlayOpacity}%`}
+                  >
+                    <input
+                      type="range"
+                      min="0"
+                      max="90"
+                      value={form.display.overlayOpacity}
+                      onChange={(event) =>
+                        setDisplay("overlayOpacity", event.target.value)
+                      }
+                    />
+                  </FormField>
+                  {form.image ? (
+                    <div
+                      className="admin-banner-preview is-wide"
+                      style={{
+                        "--preview-fit": form.display.imageFit,
+                        "--preview-position": form.display.imagePosition,
+                      }}
+                    >
+                      <img
+                        src={landingAdvertisementImage(form)}
+                        alt="Banner oldindan ko‘rinishi"
+                      />
+                      <span>{locale.title || "Banner sarlavhasi"}</span>
+                    </div>
+                  ) : null}
                 </div>
               </div>
-              <div className="admin-form-grid">
-                <FormField label="Rasm sig‘ishi">
-                  <XionSelect
-                    value={form.display.imageFit}
-                    onChange={(event) =>
-                      setDisplay("imageFit", event.target.value)
-                    }
-                  >
-                    <option value="contain">To‘liq ko‘rinsin</option>
-                    <option value="cover">Maydonni to‘ldirsin</option>
-                  </XionSelect>
-                </FormField>
-                <FormField label="Rasm joylashuvi">
-                  <XionSelect
-                    value={form.display.imagePosition}
-                    onChange={(event) =>
-                      setDisplay("imagePosition", event.target.value)
-                    }
-                  >
-                    <option value="center">Markaz</option>
-                    <option value="top">Yuqori</option>
-                    <option value="bottom">Past</option>
-                    <option value="left">Chap</option>
-                    <option value="right">O‘ng</option>
-                  </XionSelect>
-                </FormField>
-                <FormField label="Matn joylashuvi">
-                  <XionSelect
-                    value={form.display.contentAlign}
-                    onChange={(event) =>
-                      setDisplay("contentAlign", event.target.value)
-                    }
-                  >
-                    <option value="left">Chap</option>
-                    <option value="center">Markaz</option>
-                    <option value="right">O‘ng</option>
-                  </XionSelect>
-                </FormField>
-                <FormField label="Desktop balandligi" hint="320–760 px">
-                  <input
-                    type="number"
-                    min="320"
-                    max="760"
-                    value={form.display.heightDesktop}
-                    onChange={(event) =>
-                      setDisplay("heightDesktop", event.target.value)
-                    }
-                  />
-                </FormField>
-                <FormField label="Mobil balandligi" hint="480–920 px">
-                  <input
-                    type="number"
-                    min="480"
-                    max="920"
-                    value={form.display.heightMobile}
-                    onChange={(event) =>
-                      setDisplay("heightMobile", event.target.value)
-                    }
-                  />
-                </FormField>
-                <FormField
-                  label={`Rasm usti soya · ${form.display.overlayOpacity}%`}
-                >
-                  <input
-                    type="range"
-                    min="0"
-                    max="90"
-                    value={form.display.overlayOpacity}
-                    onChange={(event) =>
-                      setDisplay("overlayOpacity", event.target.value)
-                    }
-                  />
-                </FormField>
-                {form.image ? (
-                  <div
-                    className="admin-banner-preview is-wide"
-                    style={{
-                      "--preview-fit": form.display.imageFit,
-                      "--preview-position": form.display.imagePosition,
-                    }}
-                  >
-                    <img
-                      src={landingAdvertisementImage(form)}
-                      alt="Banner oldindan ko‘rinishi"
-                    />
-                    <span>{locale.title || "Banner sarlavhasi"}</span>
-                  </div>
-                ) : null}
+            ) : fullImage && form.image ? (
+              <div className="hero-artwork">
+                <img src={landingAdvertisementImage(form)} alt={locale.title || "Banner"} />
               </div>
-            </div>
+            ) : null}
             <div className="admin-form-options">
               <FormToggle
                 label="Reklama faol"

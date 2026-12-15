@@ -53,6 +53,7 @@ export function Hero({
   }, [active, slides.length]);
 
   const slide = slides[active];
+  const fullImage = Boolean(slide?.display?.fullImage && slide.image);
   const phone = contact.phones?.[0] || contact.phone;
   if (loading)
     return (
@@ -77,7 +78,7 @@ export function Hero({
     <main id="top" className="hero">
       <div className="container">
         <section
-          className="hero-swiper"
+          className={fullImage ? "hero-swiper hero-swiper--image" : "hero-swiper"}
           tabIndex="0"
           aria-roledescription="carousel"
           aria-label={t.heroCarousel}
@@ -102,7 +103,7 @@ export function Hero({
           <AnimatePresence mode="wait" initial={false}>
             <motion.article
               key={slide.id}
-              className={`hero-banner ${slide.image ? "has-image" : ""}`}
+              className={fullImage ? "hero-artwork" : `hero-banner ${slide.image ? "has-image" : ""}`}
               style={{
                 "--hero-height-desktop": `${slide.display?.heightDesktop || 365}px`,
                 "--hero-height-mobile": `${slide.display?.heightMobile || 680}px`,
@@ -118,33 +119,39 @@ export function Hero({
               exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: -28 }}
               transition={{ duration: 0.42 }}
             >
-              <div className="hero-banner-copy">
-                <p>
-                  <Sparkles size={14} /> {t.heroEyebrow}
-                </p>
-                <h1>{slide.title}</h1>
-                <span>{slide.description || t.heroText}</span>
-              </div>
-              {slide.image ? (
-                <div className="hero-slide-media" aria-hidden="true">
-                  <img
-                    src={slide.image}
-                    alt=""
-                    width="694"
-                    height="614"
-                    decoding="async"
-                  />
-                </div>
+              {fullImage ? (
+                <img src={slide.image} alt={slide.title} fetchPriority="high" />
               ) : (
-                <div className="hero-art" aria-hidden="true">
-                  <div className="hero-device">
-                    <BrandLogo className="hero-device-logo" />
-                    <i />
+                <>
+                  <div className="hero-banner-copy">
+                    <p>
+                      <Sparkles size={14} /> {t.heroEyebrow}
+                    </p>
+                    <h1>{slide.title}</h1>
+                    {slide.description ? <span>{slide.description}</span> : null}
                   </div>
-                  <div className="hero-sphere sphere-one" />
-                  <div className="hero-sphere sphere-two" />
-                  <Wifi className="hero-wifi" />
-                </div>
+                  {slide.image ? (
+                    <div className="hero-slide-media" aria-hidden="true">
+                      <img
+                        src={slide.image}
+                        alt=""
+                        width="694"
+                        height="614"
+                        decoding="async"
+                      />
+                    </div>
+                  ) : (
+                    <div className="hero-art" aria-hidden="true">
+                      <div className="hero-device">
+                        <BrandLogo className="hero-device-logo" />
+                        <i />
+                      </div>
+                      <div className="hero-sphere sphere-one" />
+                      <div className="hero-sphere sphere-two" />
+                      <Wifi className="hero-wifi" />
+                    </div>
+                  )}
+                </>
               )}
             </motion.article>
           </AnimatePresence>
